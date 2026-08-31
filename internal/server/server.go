@@ -1,8 +1,11 @@
 package server
 
 import (
+	"encoding/hex"
 	"log/slog"
 	"net"
+	"os"
+	"transferix/internal/crypto"
 	"transferix/internal/proto"
 )
 
@@ -53,11 +56,21 @@ func handlePacket(remoteAddr *net.UDPAddr, data []byte) {
 		return
 	}
 
+	rawKey := os.Getenv("SECRET_KEY")
+	key, _ := hex.DecodeString(rawKey)
+
+	plaintext, err := crypto.Decrypt(key, header.Nonce, payload)
+	if err != nil {
+		slog.Error("Decryption failed (bad key or corrupted packet)", "error", err)
+		return
+	}
+
 	slog.Info(
 		"Received packet",
 		"From", remoteAddr,
 		"Version", header.Version,
 		"Type", header.Type,
 		"PayloadLen", len(payload),
+		"Payload", plaintext,
 	)
 }
