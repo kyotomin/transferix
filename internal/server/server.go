@@ -7,6 +7,8 @@ import (
 	"os"
 	"transferix/internal/crypto"
 	"transferix/internal/proto"
+
+	"github.com/joho/godotenv"
 )
 
 func MaintainUDPConnection(addrString string) error {
@@ -56,6 +58,7 @@ func handlePacket(remoteAddr *net.UDPAddr, data []byte) {
 		return
 	}
 
+	_ = godotenv.Load(".env")
 	rawKey := os.Getenv("SECRET_KEY")
 	key, _ := hex.DecodeString(rawKey)
 
@@ -71,6 +74,6 @@ func handlePacket(remoteAddr *net.UDPAddr, data []byte) {
 		"Version", header.Version,
 		"Type", header.Type,
 		"PayloadLen", len(payload),
-		"Payload", plaintext,
+		"Message", plaintext,
 	)
 }
